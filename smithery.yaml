@@ -1,0 +1,21 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      unrasterApiKey:
+        type: string
+        title: Unraster API Key
+        description: >-
+          Optional at startup (local PDF splitting and file quotes work without a key).
+          Create a key at https://unraster.ai/developers/api-keys (first PowerPoint conversion
+          is free with Google sign-in).
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@unraster/mcp-server'],
+      env: config.unrasterApiKey ? { UNRASTER_API_KEY: config.unrasterApiKey } : {}
+    })
+  exampleConfig:
+    unrasterApiKey: ""

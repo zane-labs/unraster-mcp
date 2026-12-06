@@ -1,0 +1,8 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["littleblackone"],
+  "remote": {
+    "url": "https://unraster.ai/mcp",
+    "claimUrl": "https://unraster.ai/mcp/.well-known/glama.json"
+  }
+}

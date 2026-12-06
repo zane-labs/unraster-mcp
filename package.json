@@ -1,0 +1,50 @@
+{
+  "name": "@unraster/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server (stdio) for Unraster: split slide PDFs locally and convert slide images, infographics, charts, and PDFs into editable PowerPoint (.pptx) and SVG files.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://unraster.ai/docs/agents",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zane-labs/unraster-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zane-labs/unraster-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "unraster",
+    "pptx",
+    "powerpoint",
+    "svg",
+    "notebooklm",
+    "slides",
+    "ocr",
+    "vectorize"
+  ],
+  "bin": {
+    "unraster-mcp": "./bin/unraster-mcp.mjs",
+    "unraster-mcp-server": "./bin/unraster-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/mcp-handler.mjs",
+    "./stdio": "./src/stdio-server.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "smithery.yaml",
+    "glama.json"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

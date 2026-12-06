@@ -1,14 +1,32 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "ai.unraster/convert",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "ai.unraster/mcp-server",
   "title": "Unraster",
-  "description": "Turn slide images, charts and screenshots into editable PowerPoint (PPTX) or SVG files.",
-  "version": "1.0.1",
+  "description": "Split slide PDFs locally and convert slide images, infographics, charts, and PDFs into editable PowerPoint (.pptx) and SVG files.",
+  "version": "0.1.0",
   "websiteUrl": "https://unraster.ai/docs/agents",
   "repository": {
     "url": "https://github.com/zane-labs/unraster-mcp",
     "source": "github"
   },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@unraster/mcp-server",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "UNRASTER_API_KEY",
+          "description": "Optional at startup. Required for cloud PPTX/SVG conversion (first PPTX is free with a Google-signed-in account at https://unraster.ai/developers/api-keys). Local PDF splitting and quotes work without a key.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
@@ -16,7 +34,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer <API key>. Create a key at https://unraster.ai/developers/api-keys",
+          "description": "Bearer <UNRASTER_API_KEY>",
           "isRequired": true,
           "isSecret": true
         }

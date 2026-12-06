@@ -1,25 +1,69 @@
-# Unraster Agent Kit
+# Unraster MCP Server (`@unraster/mcp-server` & Remote HTTP)
 
-Connect Claude Code, Cursor or Codex to the Unraster MCP server and turn slide images, charts, flowcharts and screenshots into editable PowerPoint (.pptx) or SVG files.
+Connect Claude Code, Cursor, Codex, Windsurf, or Cline to [Unraster](https://unraster.ai) to split slide PDFs locally and turn slide images, NotebookLM exports, charts, flowcharts, and screenshots into editable PowerPoint (`.pptx`) or SVG files.
+
+Available in two forms:
+1. **Local `stdio` MCP server** (`bin/unraster-mcp.mjs`, `@unraster/mcp-server`): zero dependencies (Node.js 18+ ESM), supports local `file_path` / `pdf_path` uploads up to 25 MiB (no 5 MB base64 cap), and runs `initialize`, `tools/list`, `check_auth`, `split_pdf_slides`, and `quote_conversion` with zero API key.
+2. **Remote Streamable HTTP MCP server**: `https://unraster.ai/mcp` (stateless, authenticated with `Authorization: Bearer $UNRASTER_API_KEY`).
 
 ## What it does
 
-- Sends an image (PNG, JPEG or WebP) by https URL or base64 and returns a download link for an editable `.pptx` or `.svg`.
-- PowerPoint output keeps text as native text boxes and graphics as separate shapes you can move and recolor. Each image becomes one slide.
-- Works for single images through MCP, and for many images through the Batches API (one zip back).
+- Splits multi-page PDFs locally into crisp PNG slides + `manifest.json` without uploading the PDF (`split_pdf_slides`).
+- Converts local files (up to 25 MiB), https URLs, or base64 images (PNG, JPEG, WebP) and multi-page PDFs (`/v1/decks`, up to 20 MiB) into editable `.pptx` or `.svg`.
+- PowerPoint output keeps text as native text boxes and graphics as separate shapes you can move and recolor.
 - Real limits: it is not an exact copy of the pixels, fine lettering can stay as shapes, and charts come back as shapes rather than native PowerPoint charts. Check text and details before you use the result.
 - Only delivered files are charged. A failed conversion is not charged.
 
-## Quick start
+## Quick start (Local `stdio` via `npx`)
 
-1. Create an API key at https://unraster.ai/developers/api-keys (sign in with Google). The key spends your account credits, so keep it secret.
+Add to **Claude Desktop**, **Cursor** (`~/.cursor/mcp.json`), **Windsurf**, or **Cline**:
+
+```json
+{
+  "mcpServers": {
+    "unraster": {
+      "command": "npx",
+      "args": ["-y", "@unraster/mcp-server"],
+      "env": {
+        "UNRASTER_API_KEY": ""
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`stdio`):
+
+```bash
+claude mcp add unraster -- npx -y @unraster/mcp-server
+```
+
+**OpenAI Codex** (`~/.codex/config.toml` for `stdio`):
+
+```toml
+[mcp_servers.unraster]
+command = "npx"
+args = ["-y", "@unraster/mcp-server"]
+env_vars = ["UNRASTER_API_KEY"]
+```
+
+Save your API key without restarting your IDE or agent (`0600` in `~/.config/unraster/credentials.json`):
+
+```bash
+npx -y @unraster/mcp-server auth set
+npx -y @unraster/mcp-server doctor
+```
+
+## Quick start (Remote HTTP `https://unraster.ai/mcp`)
+
+1. Create an API key at https://unraster.ai/developers/api-keys (sign in with Google; first single-image PowerPoint conversion is free). The key spends your account credits, so keep it secret.
 2. Put it in an environment variable:
 
    ```bash
    export UNRASTER_API_KEY="your-api-key"
    ```
 
-3. Connect your client. MCP server URL: `https://unraster.ai/mcp` (Streamable HTTP, stateless), authenticated with `Authorization: Bearer $UNRASTER_API_KEY`.
+3. Connect your client to `https://unraster.ai/mcp` (Streamable HTTP, stateless), authenticated with `Authorization: Bearer $UNRASTER_API_KEY`.
 
 ### Claude Code
 
@@ -72,13 +116,17 @@ claude plugin install unraster@zane-agent-skills
 
 For Codex: `codex plugin marketplace add zane-labs/agent-skills`, then `codex plugin add unraster@zane-agent-skills`.
 
-## Tools
+## Tools (`stdio` MCP Server & Remote HTTP)
 
-| Tool | Access | Inputs | Returns |
+| Tool | Auth required | Credits | What it does |
 | --- | --- | --- | --- |
-| `quote_conversion` | Read-only | `outputs`: `pptx`, `svg` or `both` | Credit price and your balance |
-| `convert_image` | Spends credits | `image_url` (https) or `image_base64` + `mime_type` (up to 5 MB decoded); `outputs` defaults to `pptx` | Download links and `expires_at`, or a `conversion_id` after about 45 seconds |
-| `get_conversion` | Read-only | `conversion_id` | Status, progress and download links when ready |
+| `check_auth` | No (`stdio`) | 0 | Checks API key status, live credit balance, trial eligibility, and local PDF tools (`pdftoppm`, `notebooklm-slides`, `gs`). |
+| `split_pdf_slides` | No (`stdio`) | 0 | Splits a multi-page PDF locally into high-res PNGs + `manifest.json`. Never uploads the PDF. |
+| `quote_conversion` | Optional (`stdio`) / Yes (HTTP) | 0 | Validates local files / quotes credit price and live account balance. |
+| `convert_image` | Yes | SVG 1 / PPTX 2 / both 3 (1st PPTX free) | Converts a local `file_path` (up to 25 MiB in `stdio`), `image_url`, or `image_base64` and returns/saves `.pptx` or `.svg`. |
+| `get_conversion` | Yes | 0 | Polls conversion progress and downloads finished outputs. |
+| `convert_pdf_deck` | Yes (`stdio`) | 2 / delivered page | Uploads a PDF (`POST /v1/decks`, up to 20 MiB) and merges delivered pages into one `.pptx`. |
+| `get_deck` | Yes (`stdio`) | 0 | Polls a PDF deck job and downloads the merged `.pptx`. |
 
 Example prompts:
 
