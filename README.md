@@ -187,6 +187,10 @@ Full reference: https://unraster.ai/docs/api
 - API keys: https://unraster.ai/developers/api-keys
 - Privacy: https://unraster.ai/privacy
 
+## Glama MCP Directory
+
+Listed on [Glama MCP Connectors (`ai.unraster/convert`)](https://glama.ai/mcp/connectors/ai.unraster/convert), where you can browse the server's tools, inspect its quality score and uptime, or test it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
