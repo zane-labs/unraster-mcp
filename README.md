@@ -171,6 +171,10 @@ node examples/convert.mjs slide.png     # Node 18+, built-in fetch
 
 Full reference: https://unraster.ai/docs/api
 
+## n8n Workflow Template
+
+Import [`examples/n8n/unraster-slides-to-pptx.json`](examples/n8n/unraster-slides-to-pptx.json) ([setup guide](examples/n8n/README.md) · [live docs](https://unraster.ai/docs/api#n8n)) to receive a PNG/JPG/WebP or PDF via Webhook, call `POST /v1/convert` or `POST /v1/decks`, poll `GET /v1/jobs/:id`, and save the editable `.pptx` directly to Google Drive and Email.
+
 ## Limits
 
 - PNG, JPEG and WebP only.
